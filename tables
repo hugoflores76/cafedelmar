@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini App de Espacios Interactivos</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .cell {
+      width: 50px;
+      height: 50px;
+      background-color: #ccc;
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .cell.active {
+      background-color: #4CAF50;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    input, button {
+      padding: 8px;
+      margin: 5px 0;
+    }
+    button {
+      cursor: pointer;
+    }
+    #records {
+      margin-top: 20px;
+    }
+    .record {
+      border: 1px solid #ddd;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Mini App de Espacios</h1>
+  
+  <!-- Cuadrícula de 41 espacios -->
+  <div class="grid" id="grid"></div>
+  
+  <!-- Contador de espacios activos -->
+  <p>Espacios activos: <span id="counter">0</span>/41</p>
+  
+  <!-- Formulario para guardar datos -->
+  <div class="form-group">
+    <label for="name">Nombre:</label>
+    <input type="text" id="name" placeholder="Ingrese un nombre">
+  </div>
+  <div class="form-group">
+    <label for="value">Valor:</label>
+    <input type="number" id="value" placeholder="Ingrese un valor">
+  </div>
+  <button id="save">Guardar</button>
+  <button id="reset">Resetear</button>
+  
+  <!-- Listado de registros -->
+  <div id="records"></div>
+
+  <script>
+    // Estados iniciales
+    const cells = Array(41).fill(false); // false = inactivo, true = activo
+    let records = [];
+    
+    // Elementos del DOM
+    const gridEl = document.getElementById('grid');
+    const counterEl = document.getElementById('counter');
+    const nameEl = document.getElementById('name');
+    const valueEl = document.getElementById('value');
+    const saveBtn = document.getElementById('save');
+    const resetBtn = document.getElementById('reset');
+    const recordsEl = document.getElementById('records');
+    
+    // Crear la cuadrícula
+    function renderGrid() {
+      gridEl.innerHTML = '';
+      let activeCount = 0;
+      
+      cells.forEach((state, index) => {
+        const cell = document.createElement('div');
+        cell.className = `cell ${state ? 'active' : ''}`;
+        cell.textContent = index + 1;
+        cell.addEventListener('click', () => {
+          cells[index] = !cells[index];
+          cell.classList.toggle('active');
+          activeCount = cells.filter(Boolean).length;
+          counterEl.textContent = activeCount;
+        });
+        gridEl.appendChild(cell);
+        
+        if (state) activeCount++;
+      });
+      
+      counterEl.textContent = activeCount;
+    }
+    
+    // Guardar datos
+    saveBtn.addEventListener('click', () => {
+      const name = nameEl.value.trim();
+      const value = valueEl.value;
+      
+      if (!name || value === '') {
+        alert('Por favor, complete ambos campos.');
+        return;
+      }
+      
+      const record = {
+        name,
+        value: Number(value),
+        cells: [...cells] // Copia del estado actual
+      };
+      
+      records.push(record);
+      renderRecords();
+      
+      // Limpiar formulario
+      nameEl.value = '';
+      valueEl.value = '';
+    });
+    
+    // Mostrar registros
+    function renderRecords() {
+      recordsEl.innerHTML = '<h3>Registros Guardados:</h3>';
+      
+      records.forEach((record, idx) => {
+        const recordEl = document.createElement('div');
+        recordEl.className = 'record';
+        recordEl.innerHTML = `
+          <p><strong>Nombre:</strong> ${record.name}</p>
+          <p><strong>Valor:</strong> ${record.value}</p>
+          <p><strong>Espacios activos:</strong> ${record.cells.filter(Boolean).length}</p>
+        `;
+        recordsEl.appendChild(recordEl);
+      });
+    }
+    
+    // Resetear
+    resetBtn.addEventListener('click', () => {
+      cells.fill(false);
+      renderGrid();
+    });
+    
+    // Inicializar
+    renderGrid();
+  </script>
+</body>
+</html>
